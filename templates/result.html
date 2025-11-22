@@ -1,0 +1,35 @@
+<!-- templates/result.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Results</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        h1 { color: #444; }
+        ul { list-style-type: square; }
+        .summary { margin-top: 20px; padding: 10px; background: #f4f4f4; border-left: 5px solid #007bff; }
+    </style>
+</head>
+<body>
+    <h1>Scan Results</h1>
+    
+    {% if vulns %}
+        <h2>Detected Vulnerabilities:</h2>
+        <ul>
+            {% for vuln in vulns %}
+                <li>{{ vuln }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No vulnerabilities found.</p>
+    {% endif %}
+
+    {% if summary %}
+        <div class="summary">
+            <h2>AI Summary</h2>
+            <p>{{ summary }}</p>
+        </div>
+    {% endif %}
+</body>
+</html>

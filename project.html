@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KL University — Conference Manager (Prototype)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#9aa4b2;--glass: rgba(255,255,255,0.03)}
+    body{font-family:Inter,Segoe UI,Arial;margin:0;background:linear-gradient(180deg,#071025 0%, #021226 100%);color:#e6eef6}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;gap:16px;align-items:center}
+    header h1{margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:280px 1fr;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    nav button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;background:transparent;border:0;color:var(--muted);margin-bottom:8px;cursor:pointer}
+    nav button.active{background:var(--glass);color:#fff}
+    h2{margin:6px 0 12px}
+    label{display:block;margin:8px 0 6px;font-size:13px;color:var(--muted)}
+    input[type=text],input[type=email],textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .row{display:flex;gap:8px}
+    .small{font-size:13px;color:var(--muted)}
+    .btn{background:var(--accent);border:0;padding:8px 12px;border-radius:8px;color:#042;cursor:pointer}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:13px}
+    .muted{color:var(--muted)}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(6,182,212,0.12);color:var(--accent);font-weight:600;font-size:12px}
+    .actions button{margin-right:6px}
+    .notice{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--muted)}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .flex{display:flex;align-items:center;gap:8px}
+    .list-scroll{max-height:420px;overflow:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="flex">
+      <div class="tag">KL University</div>
+      <h1>Conference Manager — Prototype</h1>
+      <div style="margin-left:auto" class="small">Mode: <strong id="modeLabel">Participant</strong></div>
+    </header>
+
+    <div class="grid">
+      <aside class="card">
+        <nav>
+          <button id="nav_submit" class="active">Submit Paper</button>
+          <button id="nav_register">Register</button>
+          <button id="nav_schedule">View Schedule</button>
+          <hr />
+          <div class="small" style="margin:8px 0">Admin</div>
+          <button id="nav_admin_reviews">Manage Reviews</button>
+          <button id="nav_admin_schedule">Manage Sessions</button>
+          <button id="nav_admin_subs">Submissions</button>
+        </nav>
+      </aside>
+
+      <main>
+        <section id="view_submit" class="card">
+          <h2>Paper Submission</h2>
+          <p class="small">Upload and register your paper for review. (File upload simulated — use a title & abstract.)</p>
+          <label>Title <input id="paper_title" type="text" placeholder="Paper title"></label>
+          <label>Authors <input id="paper_authors" type="text" placeholder="Comma-separated authors"></label>
+          <label>Corresponding Email <input id="paper_email" type="email" placeholder="email@example.edu"></label>
+          <label>Abstract <textarea id="paper_abstract" rows="5" placeholder="Short abstract..."></textarea></label>
+          <div class="row" style="margin-top:8px"><button class="btn" id="btn_submit">Submit Paper</button><div class="small muted" id="submit_msg"></div></div>
+        </section>
+
+        <section id="view_register" class="card" style="display:none">
+          <h2>Attendee Registration</h2>
+          <label>Name <input id="reg_name" type="text" placeholder="Your full name"></label>
+          <label>Email <input id="reg_email" type="email" placeholder="you@domain.com"></label>
+          <label>Affiliation <input id="reg_aff" type="text" placeholder="Institution / Company"></label>
+          <div class="row" style="margin-top:8px"><button class="btn" id="btn_register">Register</button><div id="reg_msg" class="small muted"></div></div>
+
+          <hr />
+          <h3>Registered Attendees</h3>
+          <div class="list-scroll"><table id="att_table"><thead><tr><th>Name</th><th>Email</th><th>Affiliation</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section id="view_schedule" class="card" style="display:none">
+          <h2>Conference Schedule</h2>
+          <p class="small">Public schedule of sessions and assigned papers.</p>
+          <div id="schedule_list"></div>
+        </section>
+
+        <!-- ADMIN VIEWS -->
+        <section id="view_admin_subs" class="card" style="display:none">
+          <h2>All Submissions</h2>
+          <div class="notice">Use this view to inspect submissions and assign reviewers.</div>
+          <div class="list-scroll"><table id="subs_table"><thead><tr><th>Title</th><th>Authors</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section id="view_admin_reviews" class="card" style="display:none">
+          <h2>Peer Reviews</h2>
+          <p class="small">Assign reviewers and collect reviews. (Reviewers are simulated as entries you add here.)</p>
+          <label>Reviewer Name <input id="rev_name" type="text"></label>
+          <label>Reviewer Email <input id="rev_email" type="email"></label>
+          <div class="row" style="margin-top:8px"><button class="btn" id="btn_add_reviewer">Add Reviewer</button><div id="rev_msg" class="small muted"></div></div>
+
+          <hr />
+          <h3>Reviewers</h3>
+          <div class="list-scroll"><table id="rev_table"><thead><tr><th>Name</th><th>Email</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+
+          <hr />
+          <h3>Assign Reviews</h3>
+          <label>Choose Submission <select id="assign_sub"></select></label>
+          <label>Choose Reviewer <select id="assign_rev"></select></label>
+          <div class="row" style="margin-top:8px"><button class="btn" id="btn_assign">Assign</button><div id="assign_msg" class="small muted"></div></div>
+
+          <hr />
+          <h3>Submitted Reviews</h3>
+          <div class="list-scroll"><table id="reviews_table"><thead><tr><th>Paper</th><th>Reviewer</th><th>Score</th><th>Summary</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section id="view_admin_schedule" class="card" style="display:none">
+          <h2>Manage Sessions</h2>
+          <label>Session Title <input id="sess_title" type="text"></label>
+          <label>Time (e.g. 2025-11-05 09:30) <input id="sess_time" type="text"></label>
+          <label>Assign Paper <select id="sess_paper"></select></label>
+          <div class="row" style="margin-top:8px"><button class="btn" id="btn_add_session">Add Session</button><div id="sess_msg" class="small muted"></div></div>
+
+          <hr />
+          <h3>Sessions</h3>
+          <div class="list-scroll"><table id="sessions_table"><thead><tr><th>Time</th><th>Session</th><th>Paper</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <footer class="small muted">Prototype stores data in your browser (localStorage). For production, connect to a server and database. Designed for KL University conference workflows.</footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Simple single-file app using localStorage as persistence
+    const State = {
+      submissions: JSON.parse(localStorage.getItem('subs')||'[]'),
+      attendees: JSON.parse(localStorage.getItem('atts')||'[]'),
+      reviewers: JSON.parse(localStorage.getItem('revs')||'[]'),
+      review_assignments: JSON.parse(localStorage.getItem('assigns')||'[]'),
+      reviews: JSON.parse(localStorage.getItem('reviews')||'[]'),
+      sessions: JSON.parse(localStorage.getItem('sessions')||'[]'),
+      mode:'Participant'
+    }
+
+    // Navigation
+    const views = ['submit','register','schedule','admin_subs','admin_reviews','admin_schedule']
+    function show(view){
+      views.forEach(v=>document.getElementById('view_'+v).style.display = (v===view? 'block':'none'))
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'))
+      document.getElementById('nav_'+(view==='admin_subs'?'admin_subs': view)).classList.add('active')
+      document.getElementById('modeLabel').innerText = State.mode
+      refreshAll()
+    }
+
+    // wire nav
+    document.getElementById('nav_submit').onclick = ()=>{State.mode='Participant'; show('submit')}
+    document.getElementById('nav_register').onclick = ()=>{State.mode='Participant'; show('register')}
+    document.getElementById('nav_schedule').onclick = ()=>{State.mode='Participant'; show('schedule')}
+    document.getElementById('nav_admin_subs').onclick = ()=>{State.mode='Admin'; show('admin_subs')}
+    document.getElementById('nav_admin_reviews').onclick = ()=>{State.mode='Admin'; show('admin_reviews')}
+    document.getElementById('nav_admin_schedule').onclick = ()=>{State.mode='Admin'; show('admin_schedule')}
+
+    // Submit paper
+    document.getElementById('btn_submit').onclick = ()=>{
+      const t=document.getElementById('paper_title').value.trim()
+      const a=document.getElementById('paper_authors').value.trim()
+      const e=document.getElementById('paper_email').value.trim()
+      const abs=document.getElementById('paper_abstract').value.trim()
+      if(!t||!a||!e){document.getElementById('submit_msg').innerText='Please fill title/authors/email';return}
+      const id='P'+Date.now()
+      State.submissions.push({id,title:t,authors:a,email:e,abstract:abs,status:'Submitted'})
+      save()
+      document.getElementById('submit_msg').innerText='Saved — ID:'+id
+      document.getElementById('paper_title').value='';document.getElementById('paper_authors').value='';document.getElementById('paper_abstract').value=''
+      refreshAll()
+    }
+
+    // Register attendee
+    document.getElementById('btn_register').onclick = ()=>{
+      const n=document.getElementById('reg_name').value.trim();const e=document.getElementById('reg_email').value.trim();const f=document.getElementById('reg_aff').value.trim()
+      if(!n||!e){document.getElementById('reg_msg').innerText='Name & email required';return}
+      State.attendees.push({id:'A'+Date.now(),name:n,email:e,aff:f})
+      save();document.getElementById('reg_msg').innerText='Registered';document.getElementById('reg_name').value='';document.getElementById('reg_email').value='';document.getElementById('reg_aff').value=''
+      refreshAll()
+    }
+
+    // reviewers
+    document.getElementById('btn_add_reviewer').onclick = ()=>{
+      const n=document.getElementById('rev_name').value.trim();const e=document.getElementById('rev_email').value.trim()
+      if(!n||!e){document.getElementById('rev_msg').innerText='Provide name & email';return}
+      State.reviewers.push({id:'R'+Date.now(),name:n,email:e});save();document.getElementById('rev_msg').innerText='Added';document.getElementById('rev_name').value='';document.getElementById('rev_email').value=''
+      refreshAll()
+    }
+
+    // assign reviewer to submission
+    document.getElementById('btn_assign').onclick = ()=>{
+      const sid = document.getElementById('assign_sub').value
+      const rid = document.getElementById('assign_rev').value
+      if(!sid||!rid){document.getElementById('assign_msg').innerText='Choose both';return}
+      State.review_assignments.push({id:'AS'+Date.now(),paperId:sid,revId:rid})
+      save();document.getElementById('assign_msg').innerText='Assigned';refreshAll()
+    }
+
+    // assign session
+    document.getElementById('btn_add_session').onclick = ()=>{
+      const title=document.getElementById('sess_title').value.trim();const time=document.getElementById('sess_time').value.trim();const pid=document.getElementById('sess_paper').value
+      if(!title||!time){document.getElementById('sess_msg').innerText='Title & time required';return}
+      const paper = State.submissions.find(s=>s.id===pid)
+      State.sessions.push({id:'S'+Date.now(),title,time,paperId:pid||null,paperTitle:paper?paper.title:'(not assigned)'});save();document.getElementById('sess_msg').innerText='Session added';document.getElementById('sess_title').value='';document.getElementById('sess_time').value=''
+      refreshAll()
+    }
+
+    // review submission by reviewer (simulate)
+    function submitReview(paperId, reviewerId, score, summary){
+      State.reviews.push({id:'RV'+Date.now(),paperId,reviewerId,score,summary});
+      // update status if 3+ reviews
+      const reviewsOf = State.reviews.filter(r=>r.paperId===paperId)
+      const paper = State.submissions.find(s=>s.id===paperId)
+      if(paper){
+        if(reviewsOf.length>=3){
+          const avg = reviewsOf.reduce((a,b)=>a+Number(b.score),0)/reviewsOf.length
+          paper.status = avg>=3 ? 'Accept' : 'Reject'
+        } else { paper.status = 'Under review' }
+      }
+      save();refreshAll()
+    }
+
+    // helper to save
+    function save(){
+      localStorage.setItem('subs',JSON.stringify(State.submissions))
+      localStorage.setItem('atts',JSON.stringify(State.attendees))
+      localStorage.setItem('revs',JSON.stringify(State.reviewers))
+      localStorage.setItem('assigns',JSON.stringify(State.review_assignments))
+      localStorage.setItem('reviews',JSON.stringify(State.reviews))
+      localStorage.setItem('sessions',JSON.stringify(State.sessions))
+    }
+
+    // renderers
+    function refreshAll(){
+      // attendees
+      const atb=document.querySelector('#att_table tbody');atb.innerHTML=''
+      State.attendees.forEach(a=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${a.name}</td><td>${a.email}</td><td>${a.aff||''}</td>`;atb.appendChild(tr)})
+
+      // submissions
+      const stb=document.querySelector('#subs_table tbody');stb.innerHTML=''
+      State.submissions.forEach(s=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${s.title}</td><td class="small muted">${s.authors}</td><td class="small muted">${s.email}</td><td><strong>${s.status||'Submitted'}</strong></td><td class="actions"><button onclick="viewPaper('${s.id}')">View</button><button onclick="assignToReviewerPrompt('${s.id}')">Assign</button></td>`
+        stb.appendChild(tr)
+      })
+
+      // reviewers
+      const rtb=document.querySelector('#rev_table tbody');rtb.innerHTML=''
+      State.reviewers.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r.name}</td><td>${r.email}</td><td><button onclick="simulateReview('${r.id}')">Simulate Review</button></td>`;rtb.appendChild(tr)})
+
+      // assign selects
+      const asub=document.getElementById('assign_sub');asub.innerHTML='';State.submissions.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.text=s.title;o.selected=false;asub.appendChild(o)})
+      const arev=document.getElementById('assign_rev');arev.innerHTML='';State.reviewers.forEach(r=>{const o=document.createElement('option');o.value=r.id;o.text=r.name+" ("+r.email+")";arev.appendChild(o)})
+
+      // reviews table
+      const rview=document.querySelector('#reviews_table tbody');rview.innerHTML=''
+      State.reviews.forEach(rv=>{const paper=State.submissions.find(s=>s.id===rv.paperId)||{};const rev=State.reviewers.find(r=>r.id===rv.reviewerId)||{};const tr=document.createElement('tr');tr.innerHTML=`<td>${paper.title||rv.paperId}</td><td>${rev.name||rv.reviewerId}</td><td>${rv.score}</td><td class="small muted">${rv.summary}</td>`;rview.appendChild(tr)})
+
+      // session selects & table
+      const sp=document.getElementById('sess_paper');sp.innerHTML='';const emptyOpt=document.createElement('option');emptyOpt.value='';emptyOpt.text='(none)';sp.appendChild(emptyOpt)
+      State.submissions.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.text=s.title;sp.appendChild(o)})
+      const st=document.querySelector('#sessions_table tbody');st.innerHTML=''
+      State.sessions.sort((a,b)=>a.time.localeCompare(b.time)).forEach(sess=>{const tr=document.createElement('tr');tr.innerHTML=`<td class="small muted">${sess.time}</td><td>${sess.title}</td><td>${sess.paperTitle}</td><td><button onclick="removeSession('${sess.id}')">Remove</button></td>`;st.appendChild(tr)})
+
+      // public schedule
+      const sl=document.getElementById('schedule_list');sl.innerHTML=''
+      if(State.sessions.length===0) sl.innerHTML='<div class="muted">No sessions scheduled yet.</div>'
+      State.sessions.forEach(s=>{const d=document.createElement('div');d.style.padding='8px';d.style.borderBottom='1px dashed rgba(255,255,255,0.03)';d.innerHTML=`<div style="font-weight:700">${s.title} <span class="small muted">@ ${s.time}</span></div><div class="small muted">Paper: ${s.paperTitle}</div>`;sl.appendChild(d)})
+    }
+
+    // utilities exposed to buttons inside table rows
+    window.viewPaper = function(id){
+      const p = State.submissions.find(x=>x.id===id)
+      if(!p) return alert('Not found')
+      alert('Title: '+p.title+'\nAuthors: '+p.authors+'\nAbstract: '+(p.abstract||'(none)')+'\nStatus: '+(p.status||'Submitted'))
+    }
+
+    window.assignToReviewerPrompt = function(paperId){
+      const rev = State.reviewers[0]
+      if(!rev) return alert('Add reviewers first in Admin > Manage Reviews')
+      submitReview(paperId, rev.id, Math.floor(Math.random()*3)+2, 'Auto simulated quick review')
+      alert('Simulated review submitted by '+rev.name)
+    }
+
+    window.simulateReview = function(revId){
+      // choose an un-reviewed paper for this reviewer
+      const paper = State.submissions[Math.floor(Math.random()*State.submissions.length)]
+      if(!paper) return alert('No submissions yet')
+      const score = Math.floor(Math.random()*4)+1
+      submitReview(paper.id, revId, score, 'Simulated review: score '+score)
+      alert('Review saved')
+    }
+
+    window.removeSession = function(id){State.sessions = State.sessions.filter(s=>s.id!==id);save();refreshAll()}
+
+    // initial render
+    refreshAll()
+    // show default
+    show('submit')
+  </script>
+</body>
+</html>

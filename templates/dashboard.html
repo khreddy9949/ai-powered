@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.6.0/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body class="bg-light">
+    <div class="container my-5">
+        <h2 class="text-center">Scan Results for {{ results.target }}</h2>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h4>Discovered URLs</h4>
+                <ul class="list-group">
+                    {% for url in results.urls %}
+                        <li class="list-group-item">{{ url }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="col-md-6">
+                <h4>Vulnerability Statistics</h4>
+                <canvas id="vulnChart"></canvas>
+            </div>
+        </div>
+
+        <h3 class="mt-4">Vulnerability Details</h3>
+        <table class="table table-bordered mt-3" id="vulnTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>URL</th>
+                    <th>Vulnerability</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for url, vulns in results.vulnerabilities.items() %}
+                    {% for vuln, description in vulns.items() %}
+                        <tr>
+                            <td>{{ url }}</td>
+                            <td>{{ vuln }}</td>
+                            <td>{{ description }}</td>
+                        </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Buttons for downloading reports -->
+        <button class="btn btn-primary mt-3" id="downloadCSV">Download CSV</button>
+        <button class="btn btn-danger mt-3" id="downloadPDF">Download PDF</button>
+    </div>
+
+    <script>
+        // Generate Vulnerability Pie Chart
+        var ctx = document.getElementById("vulnChart").getContext("2d");
+        var vulnChart = new Chart(ctx, {
+            type: "pie",
+            data: {
+                labels: ["SQL Injection", "XSS", "Insecure Configuration"],
+                datasets: [{
+                    data: [{{ results.vuln_count["SQL Injection"] }}, 
+                           {{ results.vuln_count["XSS"] }}, 
+                           {{ results.vuln_count["Insecure Configuration"] }}],
+                    backgroundColor: ["#ff6384", "#36a2eb", "#ffce56"]
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+
+        // CSV Download Function
+        document.getElementById("downloadCSV").addEventListener("click", function () {
+            let csv = "URL,Vulnerability,Description\n";
+            document.querySelectorAll("#vulnTable tr").forEach(row => {
+                let rowData = [];
+                row.querySelectorAll("td, th").forEach(cell => {
+                    rowData.push(cell.innerText.replace(/,/g, "")); // Remove commas for CSV safety
+                });
+                csv += rowData.join(",") + "\n";
+            });
+
+            let blob = new Blob([csv], { type: "text/csv" });
+            let link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.download = "Vulnerability_Report.csv";
+            link.click();
+        });
+
+        // PDF Download Function
+        document.getElementById("downloadPDF").addEventListener("click", function () {
+            const { jsPDF } = window.jspdf;
+            let doc = new jsPDF();
+            doc.text("Website Vulnerability Report", 14, 15);
+
+            let data = [];
+            document.querySelectorAll("#vulnTable tr").forEach(row => {
+                let rowData = [];
+                row.querySelectorAll("td, th").forEach(cell => {
+                    rowData.push(cell.innerText);
+                });
+                data.push(rowData);
+            });
+
+            doc.autoTable({
+                head: [data[0]], // Headers
+                body: data.slice(1), // Data rows
+                startY: 20,
+            });
+
+            doc.save("Vulnerability_Report.pdf");
+        });
+    </script>
+</body>
+</html>
